@@ -21,6 +21,7 @@ Claude will ask a few questions, write the strategy, test it, and explain the re
 | `tools/backtest.py` | Tests a strategy on real 5-minute data, in/out of sample, with costs |
 | `tools/kite_login.py` | Daily Zerodha login |
 | `trader-budget/`, `trader-risk/` | Position size and PASS/BLOCK safety rules |
+| `tools/alerts.py` | Price, stop, target and flat-by alerts from live Kite prices (notify only) |
 | `lib/` | NSE clock (IST, 9:15-15:30), Kite client, cost model, engine |
 
 ## Notes

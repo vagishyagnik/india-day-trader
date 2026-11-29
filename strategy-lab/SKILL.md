@@ -110,8 +110,9 @@ If it is `NOT PROVEN`, the honest options are: drop it, rework the hypothesis, o
 2. Check the market is open and the date is a trading day with `python3 -c "import sys; sys.path.insert(0,'lib'); import market, common; print(market.market_status(common.now_utc(), market.load_calendar()))"`.
 3. When the strategy fires on a stock, size it: `python3 trader-budget/size.py --symbol X --entry E --stop S --target T`.
 4. Check it: `python3 trader-risk/check.py`. **Only a PASS may be shown to the user as a plan.** Report every BLOCK reason in plain words, and do not work around a BLOCK.
-5. The user places the order in the Kite app by hand, with the stop-loss, and exits by the `flat_by` time.
-6. After each trade, ask for the result and update `trader/state.json`: `{"date": "YYYY-MM-DD", "trades": N, "realised_loss_inr": total_losses_so_far_today, "committed_inr": money_in_open_positions}`. The risk check uses it to stop the user trading after a bad day. A new date resets it.
+5. Set alerts for the trade: `python3 tools/alerts.py from-orders` creates a stop alert, a target alert and a flat-by alert for every PASSed order. For anything else: `alerts.py price SYMBOL above|below LEVEL`, `alerts.py time HH:MM`, `alerts.py list`, `alerts.py remove ID`, `alerts.py status`. Run `alerts.py watch` in the background while the market is open (it polls Kite prices every 15 seconds, ends at the close) and tell the user the moment an alert rings. Each alert rings once per day. Alerts only notify; they never place or cancel orders.
+6. The user places the order in the Kite app by hand, with the stop-loss, and exits by the `flat_by` time.
+7. After each trade, ask for the result and update `trader/state.json`: `{"date": "YYYY-MM-DD", "trades": N, "realised_loss_inr": total_losses_so_far_today, "committed_inr": money_in_open_positions}`. The risk check uses it to stop the user trading after a bad day. A new date resets it.
 
 ## Limits to tell the user about, once, early
 - Backtests use past data from Kite; real fills differ. Thin stocks, fast markets and circuit limits make real results worse than tested ones.
