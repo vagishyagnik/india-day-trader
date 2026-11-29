@@ -1,29 +1,32 @@
-# india-day-trader
+# India Strategy Lab (NSE + Zerodha)
 
-Rule-based day-trading research and planning skills for Claude Code, built for the Indian market (NSE, with BSE as secondary), prices in INR, times in IST, Zerodha Kite Connect for execution.
+Describe a day-trading idea in plain English. Claude writes it up, tests it on real NSE history with Zerodha's actual costs, tells you honestly whether it holds up, and prepares risk-checked trade plans. You never write code.
 
-The skill design (scan, news, entry, exit, replay, size, risk, execute) follows Jake Schincariol's MIT-licensed day-trader-skill. No code is shared with it: this is a ground-up rewrite with no US-market logic.
+This is a research and planning tool, not financial advice. It does not place orders. You place any real trade yourself in the Kite app. Most retail intraday traders lose money; only risk what you can afford to lose.
 
-Research and planning tool, not financial advice. Paper trading is the default and a live order needs your typed yes.
+## Start
 
-## Status
+1. Install Claude Code and open this folder in it.
+2. Say: **"Set me up."** Claude walks you through the Zerodha steps (you log in; nothing is typed into chat).
+3. Say your idea, for example: *"I want to buy stocks that break above their first 15 minutes high."*
 
-| Piece | State |
+Claude will ask a few questions, write the strategy, test it, and explain the result.
+
+## What is in here
+
+| Part | What it does |
 |---|---|
-| `lib/market.py` IST clock, 09:15-15:30 session, 75 five-minute bars | done, tested |
-| `data/nse_holidays.json` | empty: fill from NSE's official holiday circular |
-| `trader-budget` whole-share sizing in INR | done, tested |
-| `trader-risk` PASS/BLOCK rules | done, tested |
-| `lib/kite.py` Kite Connect client (login, instruments, historical candles, LTP), stdlib HTTP | done, tested against fakes only; never run against live Kite |
-| `tools/kite_login.py` daily login helper | written, not run |
-| scanner, news, entry, exit, timemachine, broker, alerts, analyst, insider | not started |
+| `strategy-lab/SKILL.md` | The full instructions Claude follows |
+| `strategies/` | Your strategies (`orb.py` is a worked example) |
+| `tools/backtest.py` | Tests a strategy on real 5-minute data, in/out of sample, with costs |
+| `tools/kite_login.py` | Daily Zerodha login |
+| `trader-budget/`, `trader-risk/` | Position size and PASS/BLOCK safety rules |
+| `lib/` | NSE clock (IST, 9:15-15:30), Kite client, cost model, engine |
 
-## Tests
+## Notes
 
-    python3 -m unittest discover -s tests
+- You need Python 3.8+, a Zerodha account, and a Kite Connect app (Zerodha may charge for API and historical data; check developers.kite.trade).
+- Fill `data/nse_holidays.json` from NSE's holiday list (Claude will ask you).
+- Tests: `python3 -m unittest discover -s tests`
 
-## Zerodha setup
-
-1. Create a Kite Connect app at developers.kite.trade, set its redirect URL to `http://127.0.0.1:8000/callback`.
-2. Export `KITE_API_KEY` and `KITE_API_SECRET` in your shell. Never paste them into chat.
-3. Each trading day before 09:15 IST: `python3 tools/kite_login.py`. It saves `trader/kite_session.json` (gitignored, mode 600). Tokens expire around 6 AM IST.
+Design follows Jake Schincariol's MIT-licensed day-trader-skill; no code is shared with it.
