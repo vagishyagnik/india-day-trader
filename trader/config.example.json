@@ -1,0 +1,14 @@
+{
+  "market": "NSE",
+  "budget_inr": 100000,
+  "max_loss_per_trade_inr": 1000,
+  "max_daily_loss_inr": 3000,
+  "max_trades_per_day": 2,
+  "orb_minutes": 15,
+  "no_entries_before": "09:30",
+  "no_entries_after": "14:45",
+  "flat_by": "15:15",
+  "product": "MIS",
+  "broker": "zerodha",
+  "paper": true
+}

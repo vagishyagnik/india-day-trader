@@ -1,0 +1,5 @@
+.env
+trader/*.json
+!trader/config.example.json
+__pycache__/
+*.pyc
