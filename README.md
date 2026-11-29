@@ -12,7 +12,9 @@ Research and planning tool, not financial advice. Paper trading is the default a
 |---|---|
 | `lib/market.py` IST clock, 09:15-15:30 session, 75 five-minute bars | done, tested |
 | `data/nse_holidays.json` | empty: fill from NSE's official holiday circular |
-| scanner, news, entry, exit, timemachine, budget, risk, broker, alerts, analyst, insider | not started |
+| `trader-budget` whole-share sizing in INR | done, tested |
+| `trader-risk` PASS/BLOCK rules | done, tested |
+| scanner, news, entry, exit, timemachine, broker, alerts, analyst, insider | not started |
 
 ## Tests
 
