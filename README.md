@@ -2,7 +2,7 @@
 
 Describe a day-trading idea in plain English. Claude writes it up, tests it on real NSE history with Zerodha's actual costs, tells you honestly whether it holds up, and prepares risk-checked trade plans. You never write code.
 
-This is a research and planning tool, not financial advice. It does not place orders. You place any real trade yourself in the Kite app. Most retail intraday traders lose money; only risk what you can afford to lose.
+This is a research and planning tool, not financial advice. By default it only paper-trades: nothing is sent to Zerodha. Real orders need you to switch paper mode off yourself, and every order then needs you to type "yes". Most retail intraday traders lose money; only risk what you can afford to lose.
 
 ## Start
 
@@ -21,6 +21,7 @@ Claude will ask a few questions, write the strategy, test it, and explain the re
 | `tools/backtest.py` | Tests a strategy on real 5-minute data, in/out of sample, with costs |
 | `tools/kite_login.py` | Daily Zerodha login |
 | `trader-budget/`, `trader-risk/` | Position size and PASS/BLOCK safety rules |
+| `trader-place/place.py` | Paper trades by default; real Zerodha orders only if you switch paper mode off and confirm each one |
 | `tools/alerts.py` | Price, stop, target and flat-by alerts from live Kite prices (notify only) |
 | `lib/` | NSE clock (IST, 9:15-15:30), Kite client, cost model, engine |
 

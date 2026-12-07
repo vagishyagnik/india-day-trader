@@ -106,3 +106,22 @@ class Kite:
             for k, v in data.items():
                 out[k.split(":", 1)[1]] = v["last_price"]
         return out
+
+    def _send(self, method, path, params):
+        headers = dict(self._headers())
+        headers["Content-Type"] = "application/x-www-form-urlencoded"
+        body = urllib.parse.urlencode(params).encode() if params else None
+        status, raw = self.transport(method, BASE + path, headers, body)
+        return _unwrap(status, raw)
+
+    def place_order(self, params, variety="regular"):
+        return self._send("POST", "/orders/" + variety, params)["order_id"]
+
+    def cancel_order(self, order_id, variety="regular"):
+        return self._send("DELETE", "/orders/%s/%s" % (variety, order_id), None)["order_id"]
+
+    def order_history(self, order_id):
+        return self._get("/orders/" + str(order_id))
+
+    def orders(self):
+        return self._get("/orders")

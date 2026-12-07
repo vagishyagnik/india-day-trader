@@ -15,7 +15,7 @@ You are working with someone who does not code. They bring a trading idea in pla
 
 ## Hard rules
 
-1. **No orders are ever placed by this repo.** Live order placement is not built. The finished output of this repo is a risk-checked trade plan. The user places any real order by hand in the Kite app, and the decision is theirs.
+1. **Paper first, real orders only on the user's explicit say-so.** `trader-place/place.py` sends nothing to Zerodha unless ALL of these hold: the order has a fresh risk PASS, `paper` is `false` in `trader/config.json` (only the user changes that, never you), you pass `--live`, and the user types `yes` at the prompt. Never type that `yes` for them, never pipe it in, never set `paper` to false yourself. A real order is the user's decision.
 2. **Be honest about results.** `NOT PROVEN` is a normal and useful outcome. Never tune a strategy until the verdict flips to PASS and present that as success. Never say a strategy will make money. A backtest describes the past only.
 3. **Do not change the risk limits** in `trader/config.json` (max loss per trade, daily loss, trades per day) unless the user asks for that exact change. Never loosen them to make a plan pass.
 4. **Secrets never go in chat.** `KITE_API_KEY` and `KITE_API_SECRET` live in the user's shell environment. Never print, log or commit them or `trader/kite_session.json`.
@@ -111,8 +111,11 @@ If it is `NOT PROVEN`, the honest options are: drop it, rework the hypothesis, o
 3. When the strategy fires on a stock, size it: `python3 trader-budget/size.py --symbol X --entry E --stop S --target T`.
 4. Check it: `python3 trader-risk/check.py`. **Only a PASS may be shown to the user as a plan.** Report every BLOCK reason in plain words, and do not work around a BLOCK.
 5. Set alerts for the trade: `python3 tools/alerts.py from-orders` creates a stop alert, a target alert and a flat-by alert for every PASSed order. For anything else: `alerts.py price SYMBOL above|below LEVEL`, `alerts.py time HH:MM`, `alerts.py list`, `alerts.py remove ID`, `alerts.py status`. Run `alerts.py watch` in the background while the market is open (it polls Kite prices every 15 seconds, ends at the close) and tell the user the moment an alert rings. Each alert rings once per day. Alerts only notify; they never place or cancel orders.
-6. The user places the order in the Kite app by hand, with the stop-loss, and exits by the `flat_by` time.
-7. After each trade, ask for the result and update `trader/state.json`: `{"date": "YYYY-MM-DD", "trades": N, "realised_loss_inr": total_losses_so_far_today, "committed_inr": money_in_open_positions}`. The risk check uses it to stop the user trading after a bad day. A new date resets it.
+6. Place the order with `python3 trader-place/place.py place SYMBOL`. By default this is a **paper** trade: it is logged to `trader/paper_trades.json`, counted in `trader/state.json`, and nothing reaches Zerodha. It re-runs the risk check at that moment and refuses if the order was edited, the check is stale, the rules now block it, or the same order was already sent.
+   - **Live** (only when the user has set `paper: false` themselves and asks for it): `place.py place SYMBOL --live`. It sends a LIMIT entry (MIS), waits up to 60 seconds for the fill, cancels the unfilled rest, then places an SL-M stop-loss for exactly the filled quantity. If the stop fails to place, it says URGENT: tell the user to place the stop by hand in the Kite app at once.
+   - The target and the `flat_by` exit are NOT automatic. Alerts ring and the user exits in the Kite app (cancelling the stop at the same time).
+   - `place.py status` lists today's Zerodha orders; `place.py cancel ORDER_ID` cancels one. If the tool says UNCERTAIN, do not retry: have the user check the Kite app.
+7. `trader/state.json` trades and committed amounts are updated by `place.py`. `realised_loss_inr` is not: after each closed trade ask the user for the result and add any loss to it, so the daily-loss rule works.
 
 ## Limits to tell the user about, once, early
 - Backtests use past data from Kite; real fills differ. Thin stocks, fast markets and circuit limits make real results worse than tested ones.

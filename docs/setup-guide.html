@@ -1,0 +1,118 @@
+<!doctype html><html><head><meta charset="utf-8"><title>India Strategy Lab: Setup Guide</title>
+<style>
+@page{size:A4;margin:18mm 16mm}
+body{font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;color:#1d1d1f;font-size:10.5pt;line-height:1.5}
+h1{font-size:22pt;margin:0 0 4px}h2{font-size:14pt;margin:22px 0 6px;border-bottom:2px solid #e6e6ea;padding-bottom:3px;break-after:avoid}
+h3{font-size:11.5pt;margin:14px 0 4px;break-after:avoid}
+.sub{color:#6e6e73;margin-bottom:14px}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:9.8pt}
+th,td{border:1px solid #d9d9de;padding:5px 8px;text-align:left;vertical-align:top}th{background:#f3f3f6}
+tr{break-inside:avoid}
+code,pre{font-family:Menlo,Consolas,monospace;font-size:9pt}
+pre{background:#f5f5f7;border-radius:6px;padding:8px 10px;white-space:pre-wrap;break-inside:avoid}
+code{background:#f5f5f7;padding:1px 4px;border-radius:3px}
+.box{border-left:4px solid #0a7d4b;background:#f0faf5;padding:8px 12px;margin:10px 0;break-inside:avoid}
+.warn{border-left-color:#c2410c;background:#fff6ee}
+ul,ol{margin:4px 0 4px 20px;padding:0}li{margin:2px 0}
+.ok{color:#0a7d4b;font-weight:600}.no{color:#c2410c;font-weight:600}
+</style></head><body>
+
+<h1>India Strategy Lab: The Complete Setup Guide</h1>
+<div class="sub">NSE day trading with Zerodha, driven by Claude. You never write code.</div>
+
+<h2>What this is</h2>
+<p>You tell Claude a trading idea in plain English. Claude writes it up as a strategy, tests it on real NSE 5-minute history with Zerodha's actual charges, tells you honestly whether the edge holds up, and prepares risk-checked trade plans. It is a research and planning tool, not a money machine.</p>
+<table>
+<tr><th>Market</th><td>NSE cash equities, intraday (MIS). Prices in rupees, times in IST (9:15 AM to 3:30 PM)</td></tr>
+<tr><th>Broker</th><td>Zerodha, through Kite Connect</td></tr>
+<tr><th>Cost</th><td>The toolkit is free and open (MIT licence). Zerodha may charge for Kite Connect and historical data: check developers.kite.trade</td></tr>
+<tr><th>Safety</th><td>Paper trading by default: nothing is sent to Zerodha. A real order needs paper mode switched off by you, the <code>--live</code> flag, and you typing "yes" for each order. Every order passes a PASS/BLOCK risk check first</td></tr>
+</table>
+<div class="box warn"><b>Read this first.</b> Most retail intraday traders lose money. A backtest describes the past, not the future. This is not financial advice. Only risk money you can afford to lose.</div>
+
+<h2>Before you start</h2>
+<table>
+<tr><th>What</th><th>Why</th><th>How to check</th></tr>
+<tr><td>Claude Code (desktop app Code tab, or <code>claude</code> in a terminal)</td><td>Claude runs the tools on your computer</td><td>Open it and sign in</td></tr>
+<tr><td>Python 3.8 or newer</td><td>The tools are plain Python; nothing else to install</td><td><code>python3 --version</code></td></tr>
+<tr><td>A Zerodha account</td><td>Source of market data and your broker</td><td>You can log in to Kite</td></tr>
+<tr><td>A Kite Connect app</td><td>Gives the toolkit read access to prices and history</td><td>developers.kite.trade</td></tr>
+<tr><td>Your numbers</td><td>Practice budget, and the most you will lose on one trade and in one day</td><td>Decide before you start</td></tr>
+</table>
+
+<h2>Install and set up</h2>
+<ol>
+<li><b>Get the folder.</b> Copy the <code>india-day-trader</code> folder to your computer (a zip from whoever shared it, or <code>git clone</code> if it is on GitHub).</li>
+<li><b>Open it in Claude Code</b> and say: <i>"Set me up."</i> Claude follows the instructions in <code>strategy-lab/SKILL.md</code> automatically.</li>
+<li><b>Create your Kite Connect app</b> (you, in your browser): sign in at developers.kite.trade, create an app, and set the redirect URL to <code>http://127.0.0.1:8000/callback</code>. Copy the API key and secret.</li>
+<li><b>Put the key and secret in your shell, never in chat:</b>
+<pre>export KITE_API_KEY=your_key
+export KITE_API_SECRET=your_secret</pre></li>
+<li><b>Set your limits.</b> Claude asks for your budget and sets <code>trader/config.json</code>. Suggested starting point: max loss per trade about 1% of budget, max loss per day about 3%, at most 2 trades a day, paper mode on.</li>
+<li><b>NSE holidays.</b> The holiday file starts empty. Paste NSE's current trading-holiday list into the chat and Claude fills it in. Until then the clock warns that holidays are unknown.</li>
+<li><b>Log in each trading day, before 9:15 AM IST:</b> <code>python3 tools/kite_login.py</code>. A browser tab opens, you log in to Zerodha, a fresh token is saved. Tokens expire around 6 AM IST, so repeat daily.</li>
+</ol>
+
+<h2>What is in the toolkit</h2>
+<table>
+<tr><th>Part</th><th>What it does</th><th>Status</th></tr>
+<tr><td>Strategy writer</td><td>Turns your idea into a strategy file (<code>strategies/</code>); an opening-range breakout example is included</td><td class="ok">Built, tested</td></tr>
+<tr><td>Backtester</td><td>Replays the strategy on real 5-minute bars. Fills at the next bar's open plus slippage; stop assumed to hit first if a bar touches both; Zerodha intraday charges applied (brokerage, STT, exchange fees, SEBI fee, stamp duty, GST)</td><td class="ok">Built, tested on synthetic data</td></tr>
+<tr><td>Validation</td><td>Splits days into in-sample and out-of-sample, sweeps parameters, tests harsher slippage, and gives a PASS or NOT PROVEN verdict with reasons</td><td class="ok">Built, tested</td></tr>
+<tr><td>Position sizing</td><td>Whole shares so the loss at your stop stays inside your per-trade limit</td><td class="ok">Built, tested</td></tr>
+<tr><td>Risk check</td><td>PASS or BLOCK: market hours, entry window, flat-by time, stop present, reward/risk, daily loss, trades per day, cash</td><td class="ok">Built, tested</td></tr>
+<tr><td>Alerts</td><td>Rings when a stop, target or time (such as 3:15 PM flat-by) is reached, from live Kite prices. Notifies only</td><td class="ok">Built, tested</td></tr>
+<tr><td>Kite connection</td><td>Daily login, instrument list, historical candles, last prices (read-only)</td><td class="ok">Built; <b>not yet run on a live account</b></td></tr>
+<tr><td>Order placement</td><td>Paper trades by default. Live: LIMIT entry, waits for the fill, cancels the unfilled rest, then a stop-loss (SL-M) for the filled shares. Target and 3:15 PM exit are by hand, prompted by alerts</td><td class="ok">Built, tested with fakes; <b>never sent a real order</b></td></tr>
+<tr><td>News, insider deals, results analysis</td><td>NSE/BSE announcements, bulk and block deals, quarterly results</td><td class="no">Not built. They need NSE/BSE data that has no clean free API</td></tr>
+</table>
+
+<h2>Your first strategy</h2>
+<p>Say your idea to Claude, for example: <i>"I want to buy stocks that break above their first 15 minutes high."</i> Claude will:</p>
+<ol>
+<li><b>Interview you</b> for the reason it should work, the exact entry, the stop (where the idea is proven wrong), the exit, which stocks, and what result would make you give up. It saves this as a strategy card.</li>
+<li><b>Write the strategy file</b> and run the backtest on 10 or more liquid NSE stocks over several months.</li>
+<li><b>Explain the result in plain language:</b>
+<table>
+<tr><th>Number</th><th>What it means</th></tr>
+<tr><td>Expectancy</td><td>Average rupees won or lost per trade after costs. The key number</td></tr>
+<tr><td>Profit factor</td><td>Total won divided by total lost. Under 1.2 is too thin to trust</td></tr>
+<tr><td>Max drawdown</td><td>Worst peak-to-valley fall. Could you sit through it?</td></tr>
+<tr><td>Costs share</td><td>If costs eat over about 40% of gross profit, it is fragile</td></tr>
+<tr><td>Out-of-sample</td><td>Results on days the strategy was not shaped on. A big drop means overfitting</td></tr>
+</table></li>
+<li><b>Stress it</b> with harsher slippage, other stocks, other dates and a parameter sweep, and report the bad results too.</li>
+</ol>
+<div class="box"><b>NOT PROVEN is a normal and useful answer.</b> It means: do not trade this yet. If a strategy passes, the minimum next step is several weeks of paper trading, then a very small size.</div>
+
+<h2>Daily routine</h2>
+<ol>
+<li>Log in to Zerodha (<code>tools/kite_login.py</code>) before 9:15 AM.</li>
+<li>When your strategy fires on a stock, Claude sizes it and runs the risk check. <b>Only a PASS is a plan.</b> A BLOCK comes with every reason in plain words.</li>
+<li>Claude sets alerts for the stop, target and flat-by time and watches prices while the market is open.</li>
+<li>Claude places it as a <b>paper trade</b> (logged, nothing sent). If you have chosen real orders, it sends a limit order and a stop-loss after the fill. <b>You</b> exit at the target or by 3:15 PM in the Kite app, cancelling the stop. Never hold intraday positions overnight.</li>
+<li>Tell Claude each result. It updates the day's loss total so the risk check can stop you after a bad day.</li>
+</ol>
+
+<h2>What to know before you trust it</h2>
+<ul>
+<li><b>Not yet tested on a live Zerodha account.</b> The Kite connection is tested only against recorded responses. The first real run may reveal limits Zerodha's documentation does not state (such as how much history one request returns, or request limits).</li>
+<li><b>Backtests are optimistic.</b> Thin stocks, fast markets and circuit limits make real fills worse than tested ones.</li>
+<li><b>Testing many ideas until one looks good is the classic trap.</b> Claude counts the variants it tried and tells you.</li>
+<li><b>Holidays</b> must be filled in from NSE's list, and the tokens expire daily.</li>
+<li><b>Real orders are untested.</b> The order code has only run against fake responses. Zerodha may require a registered static IP for order APIs and may restrict stop order types; neither was verifiable. Try 1 share first. If a stop fails to place, the tool says URGENT: place it by hand in the Kite app immediately.</li>
+</ul>
+
+<h2>If something goes wrong</h2>
+<table>
+<tr><th>You see</th><th>Do this</th></tr>
+<tr><td>"no Kite session" or "session is from (a past date)"</td><td>Run the daily login again</td></tr>
+<tr><td>TokenException or 403</td><td>Log in again; check the API key and secret</td></tr>
+<tr><td>"not an NSE equity symbol"</td><td>Use plain symbols such as <code>TATAMOTORS</code>, without <code>.NS</code></td></tr>
+<tr><td>Zero trades in a backtest</td><td>The rule never fired; Claude checks it against one day's chart</td></tr>
+<tr><td>"holiday list does not cover 2026"</td><td>Give Claude NSE's holiday list</td></tr>
+</table>
+
+<h2>Credits</h2>
+<p>The skill design follows Jake Schincariol's MIT-licensed day-trader-skill. This is a separate rewrite for the Indian market and shares no code with it.</p>
+</body></html>
