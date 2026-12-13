@@ -18,7 +18,7 @@ ul,ol{margin:4px 0 4px 20px;padding:0}li{margin:2px 0}
 </style></head><body>
 
 <h1>India Strategy Lab: The Complete Setup Guide</h1>
-<div class="sub">NSE day trading with Zerodha, driven by Claude. You never write code.</div>
+<div class="sub">NSE day trading with Zerodha, driven by Claude. You never write code. This guide comes with a zip of the repo (<code>india-day-trader.zip</code>).</div>
 
 <h2>What this is</h2>
 <p>You tell Claude a trading idea in plain English. Claude writes it up as a strategy, tests it on real NSE 5-minute history with Zerodha's actual charges, tells you honestly whether the edge holds up, and prepares risk-checked trade plans. It is a research and planning tool, not a money machine.</p>
@@ -33,6 +33,7 @@ ul,ol{margin:4px 0 4px 20px;padding:0}li{margin:2px 0}
 <h2>Before you start</h2>
 <table>
 <tr><th>What</th><th>Why</th><th>How to check</th></tr>
+<tr><td>The zip of the repo</td><td>Contains the whole toolkit, nothing to download separately</td><td>Unzip it anywhere, for example your Desktop</td></tr>
 <tr><td>Claude Code (desktop app Code tab, or <code>claude</code> in a terminal)</td><td>Claude runs the tools on your computer</td><td>Open it and sign in</td></tr>
 <tr><td>Python 3.8 or newer</td><td>The tools are plain Python; nothing else to install</td><td><code>python3 --version</code></td></tr>
 <tr><td>A Zerodha account</td><td>Source of market data and your broker</td><td>You can log in to Kite</td></tr>
@@ -42,12 +43,20 @@ ul,ol{margin:4px 0 4px 20px;padding:0}li{margin:2px 0}
 
 <h2>Install and set up</h2>
 <ol>
-<li><b>Install the plugin</b> in Claude Code: <code>/plugin marketplace add vagishyagnik/india-day-trader</code> then <code>/plugin install india-day-trader@india-day-trader</code>. (Or clone the repo and open the folder.)</li>
+<li><b>Unzip the repo.</b> Double-click <code>india-day-trader.zip</code>. You get a folder called <code>india-day-trader</code>.</li>
+<li><b>Open the Terminal app</b> (Mac: press Cmd+Space, type Terminal). Go into the repo folder and start Claude Code with the repo loaded:
+<pre>cd ~/Desktop/india-day-trader
+claude --plugin-dir .</pre>
+(Adjust the path if you unzipped somewhere else.) Everything you save, including your settings and trades, stays inside this repo folder on your computer.</li>
 <li><b>Create your Kite Connect app</b> (you, in your browser): sign in at developers.kite.trade, create an app, and set the redirect URL to <code>http://127.0.0.1:8000/callback</code>. Copy the API key and secret.</li>
-<li><b>Run setup in the Terminal app, never in chat:</b> <code>python3 &lt;plugin folder&gt;/tools/setup.py</code>. It asks your budget (and sets max loss about 1% per trade and 3% per day, 2 trades a day, paper mode), then your API key and secret, saved privately in <code>trader/.env</code>. Say <i>"Set me up"</i> and Claude gives you the exact command.</li>
-<li><b>Log in each trading day, before 9:15 AM IST:</b> say <i>"Log in to Zerodha"</i>. A browser tab opens, you log in, a fresh token is saved. Tokens expire around 6 AM IST, so repeat daily.</li>
-<li><b>Real orders</b> stay off until you run <code>setup.py --enable-live</code> yourself and type the confirmation phrase. <code>--disable-live</code> turns them off.</li>
+<li><b>Set up your limits and keys.</b> In Claude, say <i>"Set me up."</i> Claude gives you one command to paste into a <b>second Terminal window</b>, never into the chat:
+<pre>python3 tools/setup.py</pre>
+run from inside the repo folder. It asks your budget (and sets max loss about 1% per trade and 3% per day, 2 trades a day, paper mode), then your API key and a hidden secret, saved privately in <code>trader/.env</code>.</li>
+<li><b>Log in each trading day, before 9:15 AM IST:</b> tell Claude <i>"Log in to Zerodha."</i> A browser tab opens, you sign in, and a fresh token is saved. Tokens expire around 6 AM IST, so repeat daily.</li>
+<li><b>Real orders</b> stay off until you run <code>python3 tools/setup.py --enable-live</code> yourself in Terminal and type the confirmation phrase. <code>--disable-live</code> turns them off again.</li>
 </ol>
+
+<div class="box"><b>Prefer GitHub?</b> The same repo is at github.com/vagishyagnik/india-day-trader. In Claude Code you can run <code>/plugin marketplace add vagishyagnik/india-day-trader</code> and then <code>/plugin install india-day-trader@india-day-trader</code>.</div>
 
 <h2>What is in the toolkit</h2>
 <table>
