@@ -1,0 +1,15 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "india-day-trader",
+  "description": "India day-trading skills for Claude: backtest, risk-check and (optionally) place Zerodha orders.",
+  "owner": { "name": "Vagish Yagnik" },
+  "plugins": [
+    {
+      "name": "india-day-trader",
+      "description": "Backtest NSE strategies with real Zerodha costs, size and risk-check trades, entry timer, alerts, earnings filings, news, and optional order placement (paper by default).",
+      "source": "./",
+      "category": "productivity",
+      "homepage": "https://github.com/vagishyagnik/india-day-trader"
+    }
+  ]
+}

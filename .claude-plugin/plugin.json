@@ -1,0 +1,11 @@
+{
+  "name": "india-day-trader",
+  "description": "Plug in your Zerodha Kite keys, describe a strategy in plain words, and Claude backtests it on NSE stocks with real costs, risk-checks it, and can place the order (paper by default).",
+  "version": "0.1.0",
+  "author": { "name": "Vagish Yagnik" },
+  "homepage": "https://github.com/vagishyagnik/india-day-trader",
+  "repository": "https://github.com/vagishyagnik/india-day-trader",
+  "license": "MIT",
+  "keywords": ["claude-code", "nse", "zerodha", "kite-connect", "backtesting", "day-trading", "paper-trading"],
+  "skills": ["./strategy-lab", "./trader-budget", "./trader-risk", "./trader-place"]
+}

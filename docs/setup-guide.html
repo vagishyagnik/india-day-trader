@@ -42,15 +42,11 @@ ul,ol{margin:4px 0 4px 20px;padding:0}li{margin:2px 0}
 
 <h2>Install and set up</h2>
 <ol>
-<li><b>Get the folder.</b> Copy the <code>india-day-trader</code> folder to your computer (a zip from whoever shared it, or <code>git clone</code> if it is on GitHub).</li>
-<li><b>Open it in Claude Code</b> and say: <i>"Set me up."</i> Claude follows the instructions in <code>strategy-lab/SKILL.md</code> automatically.</li>
+<li><b>Install the plugin</b> in Claude Code: <code>/plugin marketplace add vagishyagnik/india-day-trader</code> then <code>/plugin install india-day-trader@india-day-trader</code>. (Or clone the repo and open the folder.)</li>
 <li><b>Create your Kite Connect app</b> (you, in your browser): sign in at developers.kite.trade, create an app, and set the redirect URL to <code>http://127.0.0.1:8000/callback</code>. Copy the API key and secret.</li>
-<li><b>Put the key and secret in your shell, never in chat:</b>
-<pre>export KITE_API_KEY=your_key
-export KITE_API_SECRET=your_secret</pre></li>
-<li><b>Set your limits.</b> Claude asks for your budget and sets <code>trader/config.json</code>. Suggested starting point: max loss per trade about 1% of budget, max loss per day about 3%, at most 2 trades a day, paper mode on.</li>
-<li><b>NSE holidays.</b> The holiday file starts empty. Paste NSE's current trading-holiday list into the chat and Claude fills it in. Until then the clock warns that holidays are unknown.</li>
-<li><b>Log in each trading day, before 9:15 AM IST:</b> <code>python3 tools/kite_login.py</code>. A browser tab opens, you log in to Zerodha, a fresh token is saved. Tokens expire around 6 AM IST, so repeat daily.</li>
+<li><b>Run setup in the Terminal app, never in chat:</b> <code>python3 &lt;plugin folder&gt;/tools/setup.py</code>. It asks your budget (and sets max loss about 1% per trade and 3% per day, 2 trades a day, paper mode), then your API key and secret, saved privately in <code>trader/.env</code>. Say <i>"Set me up"</i> and Claude gives you the exact command.</li>
+<li><b>Log in each trading day, before 9:15 AM IST:</b> say <i>"Log in to Zerodha"</i>. A browser tab opens, you log in, a fresh token is saved. Tokens expire around 6 AM IST, so repeat daily.</li>
+<li><b>Real orders</b> stay off until you run <code>setup.py --enable-live</code> yourself and type the confirmation phrase. <code>--disable-live</code> turns them off.</li>
 </ol>
 
 <h2>What is in the toolkit</h2>
@@ -102,7 +98,7 @@ export KITE_API_SECRET=your_secret</pre></li>
 <li><b>Not yet tested on a live Zerodha account.</b> The Kite connection is tested only against recorded responses. The first real run may reveal limits Zerodha's documentation does not state (such as how much history one request returns, or request limits).</li>
 <li><b>Backtests are optimistic.</b> Thin stocks, fast markets and circuit limits make real fills worse than tested ones.</li>
 <li><b>Testing many ideas until one looks good is the classic trap.</b> Claude counts the variants it tried and tells you.</li>
-<li><b>Holidays</b> must be filled in from NSE's list, and the tokens expire daily.</li>
+<li><b>Holidays</b> are filled in for 2026 only, and the tokens expire daily.</li>
 <li><b>Real orders are untested.</b> The order code has only run against fake responses. Zerodha may require a registered static IP for order APIs and may restrict stop order types; neither was verifiable. Try 1 share first. If a stop fails to place, the tool says URGENT: place it by hand in the Kite app immediately.</li>
 </ul>
 
@@ -113,7 +109,7 @@ export KITE_API_SECRET=your_secret</pre></li>
 <tr><td>TokenException or 403</td><td>Log in again; check the API key and secret</td></tr>
 <tr><td>"not an NSE equity symbol"</td><td>Use plain symbols such as <code>TATAMOTORS</code>, without <code>.NS</code></td></tr>
 <tr><td>Zero trades in a backtest</td><td>The rule never fired; Claude checks it against one day's chart</td></tr>
-<tr><td>"holiday list does not cover 2026"</td><td>Give Claude NSE's holiday list</td></tr>
+<tr><td>"holiday list does not cover" a year</td><td>Give Claude NSE's holiday list for that year</td></tr>
 </table>
 
 <h2>Credits</h2>

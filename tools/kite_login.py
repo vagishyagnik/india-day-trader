@@ -42,9 +42,10 @@ def main(argv=None):
     p.add_argument("--port", type=int, default=8000)
     p.add_argument("--session", default=SESSION)
     a = p.parse_args(argv)
+    common.load_env()
     key, secret = os.environ.get("KITE_API_KEY"), os.environ.get("KITE_API_SECRET")
     if not key or not secret:
-        print("Set KITE_API_KEY and KITE_API_SECRET in your shell first (never in chat).")
+        print("No Kite keys found. Open Terminal and run: python3 <plugin>/tools/setup.py (never paste keys in chat).")
         return 1
     url = kite.LOGIN + urllib.parse.quote(key)
     print("Redirect URL registered in your Kite app must be http://127.0.0.1:%d/callback" % a.port)
