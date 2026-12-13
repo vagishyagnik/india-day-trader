@@ -22,6 +22,8 @@ Claude will ask a few questions, write the strategy, test it, and explain the re
 | `tools/kite_login.py` | Daily Zerodha login |
 | `trader-budget/`, `trader-risk/` | Position size and PASS/BLOCK safety rules |
 | `trader-place/place.py` | Paper trades by default; real Zerodha orders only if you switch paper mode off and confirm each one |
+| `tools/entry.py` | Watches a stock and tells you the moment your strategy's entry rule fires on a closed 5-minute bar |
+| `tools/earnings.py` | Finds and downloads a company's latest results filing from NSE so Claude can read and summarise it |
 | `tools/news.py` | Recent headlines about a stock from Mint and Economic Times (free RSS) |
 | `tools/alerts.py` | Price, stop, target and flat-by alerts from live Kite prices (notify only) |
 | `lib/` | NSE clock (IST, 9:15-15:30), Kite client, cost model, engine |

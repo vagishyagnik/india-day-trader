@@ -64,8 +64,10 @@ export KITE_API_SECRET=your_secret</pre></li>
 <tr><td>Alerts</td><td>Rings when a stop, target or time (such as 3:15 PM flat-by) is reached, from live Kite prices. Notifies only</td><td class="ok">Built, tested</td></tr>
 <tr><td>Kite connection</td><td>Daily login, instrument list, historical candles, last prices (read-only)</td><td class="ok">Built; <b>not yet run on a live account</b></td></tr>
 <tr><td>Order placement</td><td>Paper trades by default. Live: LIMIT entry, waits for the fill, cancels the unfilled rest, then a stop-loss (SL-M) for the filled shares. Target and 3:15 PM exit are by hand, prompted by alerts</td><td class="ok">Built, tested with fakes; <b>never sent a real order</b></td></tr>
+<tr><td>Entry timer</td><td>Watches a stock and tells you when your strategy's entry rule fires on a closed 5-minute bar, whether it is fresh or you would be chasing, and whether the stop is already broken. Notifies only</td><td class="ok">Built, tested; <b>not yet run on live Kite data</b></td></tr>
+<tr><td>Earnings analyst</td><td>Finds and downloads the latest results filing (and investor-call filings) from NSE for Claude to read and summarise. NSE's own structured results table is two years out of date, so it is not used as a source. These NSE endpoints are unofficial and can change</td><td class="ok">Built, tested on live NSE</td></tr>
 <tr><td>News</td><td>Recent headlines about a stock from Mint and Economic Times RSS feeds. Only a few dozen recent market stories, so "nothing found" does not mean no news</td><td class="ok">Built, tested, works on live feeds</td></tr>
-<tr><td>Insider deals, exchange filings, results analysis</td><td>NSE/BSE announcements, bulk and block deals, quarterly results</td><td class="no">Not built. They need NSE/BSE data that has no clean free API</td></tr>
+<tr><td>Chart scanner, insider and bulk deals</td><td>Scanning the whole market for setups; NSE/BSE insider and bulk-deal disclosures</td><td class="no">Not built</td></tr>
 </table>
 
 <h2>Your first strategy</h2>
